@@ -35,6 +35,7 @@
 #include "ui/kc_Fonts.h"
 #include "ui/kc_Paint.h"
 #include "ui/kc_LookAndFeel.h"
+#include "ui/kc_CraneArt.h"
 #include "ui/kc_Crane.h"
 #include "ui/kc_Knob.h"
 #include "ui/kc_Switch.h"

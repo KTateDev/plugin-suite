@@ -3,7 +3,7 @@
 namespace kc
 {
 
-/** The Koolcrane mascot, drawn as vector shapes so each plugin can recolour it.
+/** The Koolcrane mascot, traced from the original artwork (tools/trace_crane.py) so each plugin can recolour it.
     Body/eye take the palette accent; crest and leg take the secondary colour. */
 class CraneLogo : public juce::Component
 {

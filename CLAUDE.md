@@ -23,9 +23,10 @@ heavy grain, plain offset rectangles, using shapes (circle/square/triangle) as p
 
 ## Tools
 
+- `tools/trace_crane.py assets/crane/crane_source.jpg` regenerates `kc_CraneArt.h` (vector crane, colour slots) from the owner's art. Re-run if the art changes.
 - `tools/new_plugin.py <Name> <Code> "<Subtitle>"` scaffolds a plugin (verified to build and pass smoke tests).
 
 ## Roadmap
 
 Done: Gain, EQ, Comp, Juice (saturation). Next: Delay, Reverb, then specialty (transient shaper, lo-fi, ducker,
-amp sim, pre-drop swell). Done extras: user presets, typed value entry, remembered window size. Ideas: oversampling choice, MIDI learn, resizable presets browser, traced crane SVG from the owner's art.
+amp sim, pre-drop swell). Done extras: traced crane from the owner's art, user presets, typed value entry, remembered window size. Ideas: oversampling choice, MIDI learn, resizable presets browser.

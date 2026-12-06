@@ -79,6 +79,17 @@ By hand:
    Build it from `kc::Knob`, `kc::Switch`, `kc::ChoiceTabs`, `kc::VUMeter`, and a `kc::Scope` subclass for the display.
 4. Add a palette to `kc::Theme` and `add_subdirectory(<Name>)` to `plugins/CMakeLists.txt`.
 
+## The crane logo
+
+The crane is traced from `assets/crane/crane_source.jpg` into vector layers (outline, cream, body, crest/leg,
+glasses) so every plugin can recolour it. If you update the artwork, keep it flat-colour on white with the
+same palette and run:
+
+```powershell
+pip install numpy opencv-python scipy
+python tools/trace_crane.py assets/crane/crane_source.jpg
+```
+
 ## Licensing note
 
 JUCE is dual-licensed: AGPLv3 (your code must be open source under the AGPL too) or the commercial
