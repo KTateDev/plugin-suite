@@ -2,40 +2,17 @@
 
 #include "GainProcessor.h"
 
-class GainEditor final : public juce::AudioProcessorEditor
+class GainEditor final : public kc::PluginEditorBase
 {
 public:
     explicit GainEditor (GainProcessor&);
-    ~GainEditor() override;
-
-    void paint (juce::Graphics&) override;
-    void resized() override;
 
 private:
-    using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
+    void layoutContent (juce::Rectangle<int> area) override;
 
-    GainProcessor& gainProcessor;
-
-    // Must be declared before the components that use it.
-    kc::LookAndFeel lnf { kc::Theme::amber };
-
-    kc::Header header { "Gain" };
-
-    kc::Knob gainKnob;
-    kc::Knob panKnob;
-
-    juce::ToggleButton invertLButton { "Phase L" };
-    juce::ToggleButton invertRButton { "Phase R" };
-    juce::ToggleButton monoButton    { "Mono" };
-    juce::ToggleButton bypassButton  { "Bypass" };
-
-    ButtonAttachment invertLAttachment;
-    ButtonAttachment invertRAttachment;
-    ButtonAttachment monoAttachment;
-    ButtonAttachment bypassAttachment;
-
-    kc::LevelMeter inputMeter;
-    kc::LevelMeter outputMeter;
+    kc::VUMeter inMeter, outMeter;
+    kc::Knob gainKnob, panKnob;
+    kc::Switch invertL, invertR, mono, bypass;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GainEditor)
 };

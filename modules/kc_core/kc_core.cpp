@@ -1,7 +1,16 @@
 #include "kc_core.h"
+#include <KcAssets.h>
 
+#include "dsp/kc_SpectrumAnalyzer.cpp"
 #include "processor/kc_PluginProcessorBase.cpp"
+#include "ui/kc_Fonts.cpp"
+#include "ui/kc_Paint.cpp"
 #include "ui/kc_LookAndFeel.cpp"
+#include "ui/kc_Crane.cpp"
 #include "ui/kc_Knob.cpp"
-#include "ui/kc_LevelMeter.cpp"
-#include "ui/kc_Header.cpp"
+#include "ui/kc_Switch.cpp"
+#include "ui/kc_VUMeter.cpp"
+#include "ui/kc_ChoiceTabs.cpp"
+#include "ui/kc_Scope.cpp"
+#include "ui/kc_PresetBar.cpp"
+#include "ui/kc_PluginEditorBase.cpp"

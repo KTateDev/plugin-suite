@@ -1,56 +1,44 @@
 #include "GainEditor.h"
 
 GainEditor::GainEditor (GainProcessor& p)
-    : juce::AudioProcessorEditor (p),
-      gainProcessor (p),
-      gainKnob (p.getState(), GainParamID::gain, "Gain", true),
-      panKnob  (p.getState(), GainParamID::pan,  "Balance", true),
-      invertLAttachment (p.getState(), GainParamID::invertL,          invertLButton),
-      invertRAttachment (p.getState(), GainParamID::invertR,          invertRButton),
-      monoAttachment    (p.getState(), GainParamID::mono,             monoButton),
-      bypassAttachment  (p.getState(), kc::CommonParamID::bypass,     bypassButton),
-      inputMeter  (p.getInputMeter(),  "IN"),
-      outputMeter (p.getOutputMeter(), "OUT")
+    : kc::PluginEditorBase (p, { "GAIN", "Utility Gain Stage", kc::Theme::gain }),
+      inMeter  (p.getInputMeter(),  "Input"),
+      outMeter (p.getOutputMeter(), "Output"),
+      gainKnob (p.getState(), GainParamID::gain, "Gain",    kc::Knob::Size::big,    true),
+      panKnob  (p.getState(), GainParamID::pan,  "Balance", kc::Knob::Size::normal, true),
+      invertL  (p.getState(), GainParamID::invertL, "Phase L"),
+      invertR  (p.getState(), GainParamID::invertR, "Phase R"),
+      mono     (p.getState(), GainParamID::mono,    "Mono"),
+      bypass   (p.getState(), kc::CommonParamID::bypass, "Bypass")
 {
-    setLookAndFeel (&lnf);
+    for (auto* c : std::initializer_list<juce::Component*> { &inMeter, &outMeter, &gainKnob, &panKnob,
+                                                             &invertL, &invertR, &mono, &bypass })
+        addToFace (*c);
 
-    for (auto* c : std::initializer_list<juce::Component*> { &header, &gainKnob, &panKnob,
-                                                             &invertLButton, &invertRButton, &monoButton, &bypassButton,
-                                                             &inputMeter, &outputMeter })
-        addAndMakeVisible (c);
-
-    setSize (440, 300);
+    finishSetup();
 }
 
-GainEditor::~GainEditor()
+void GainEditor::layoutContent (juce::Rectangle<int> area)
 {
-    setLookAndFeel (nullptr);
-}
+    // Left: the two VU meters stacked, as the hero
+    auto meters = area.removeFromLeft (340);
+    const auto meterH = (meters.getHeight() - 24) / 2;
+    inMeter.setBounds  (meters.removeFromTop (meterH));
+    meters.removeFromTop (24);
+    outMeter.setBounds (meters.removeFromTop (meterH));
 
-void GainEditor::paint (juce::Graphics& g)
-{
-    g.fillAll (kc::Theme::background);
-}
+    area.removeFromLeft (40);
 
-void GainEditor::resized()
-{
-    auto area = getLocalBounds();
+    // Right: knobs on top, switches below
+    auto switches = area.removeFromBottom (kc::Switch::preferredSize().y);
+    const auto sw = switches.getWidth() / 4;
+    for (auto* s : { &invertL, &invertR, &mono, &bypass })
+        s->setBounds (switches.removeFromLeft (sw).withSizeKeepingCentre (kc::Switch::preferredSize().x, switches.getHeight()));
 
-    header.setBounds (area.removeFromTop (40));
-    area.reduce (16, 14);
-
-    inputMeter.setBounds  (area.removeFromLeft (28));
-    outputMeter.setBounds (area.removeFromRight (28));
-    area.reduce (16, 0);
-
-    auto buttonRow = area.removeFromBottom (30);
-    area.removeFromBottom (12);
-
-    const auto knobWidth = area.getWidth() / 2;
-    gainKnob.setBounds (area.removeFromLeft (knobWidth).reduced (6));
-    panKnob.setBounds  (area.reduced (6));
-
-    const auto buttonWidth = buttonRow.getWidth() / 4;
-    for (auto* b : { &invertLButton, &invertRButton, &monoButton, &bypassButton })
-        b->setBounds (buttonRow.removeFromLeft (buttonWidth).reduced (3, 0));
+    area.removeFromBottom (16);
+    const auto big = kc::Knob::preferredSize (kc::Knob::Size::big);
+    const auto normal = kc::Knob::preferredSize (kc::Knob::Size::normal);
+    auto left = area.removeFromLeft (area.getWidth() / 2);
+    gainKnob.setBounds (left.withSizeKeepingCentre (big.x, big.y));
+    panKnob.setBounds  (area.withSizeKeepingCentre (normal.x, normal.y));
 }

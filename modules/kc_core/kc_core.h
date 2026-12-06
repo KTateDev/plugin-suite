@@ -3,7 +3,7 @@
 
   ID:                 kc_core
   vendor:             koolcrane
-  version:            0.1.0
+  version:            0.2.0
   name:               Koolcrane Core
   description:        Shared DSP, UI kit and plumbing for the plugin suite
   license:            Proprietary
@@ -23,11 +23,23 @@
 
 #include <array>
 #include <atomic>
+#include <complex>
+#include <vector>
 
 #include "dsp/kc_LevelMeterSource.h"
+#include "dsp/kc_Biquad.h"
+#include "dsp/kc_SpectrumAnalyzer.h"
+#include "processor/kc_Params.h"
 #include "processor/kc_PluginProcessorBase.h"
 #include "ui/kc_Theme.h"
+#include "ui/kc_Fonts.h"
+#include "ui/kc_Paint.h"
 #include "ui/kc_LookAndFeel.h"
+#include "ui/kc_Crane.h"
 #include "ui/kc_Knob.h"
-#include "ui/kc_LevelMeter.h"
-#include "ui/kc_Header.h"
+#include "ui/kc_Switch.h"
+#include "ui/kc_VUMeter.h"
+#include "ui/kc_ChoiceTabs.h"
+#include "ui/kc_Scope.h"
+#include "ui/kc_PresetBar.h"
+#include "ui/kc_PluginEditorBase.h"

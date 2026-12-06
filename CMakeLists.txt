@@ -33,6 +33,23 @@ FetchContent_MakeAvailable(JUCE)
 # Shared code used by every plugin
 juce_add_module(${CMAKE_CURRENT_SOURCE_DIR}/modules/kc_core)
 
+# Fonts and other assets baked into every plugin binary
+juce_add_binary_data(kc_assets
+    HEADER_NAME KcAssets.h
+    NAMESPACE   KcAssets
+    SOURCES
+        assets/fonts/JostMedium.ttf
+        assets/fonts/JostBook.ttf
+        assets/fonts/SpaceMonoRegular.ttf
+)
+set_target_properties(kc_assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 include(cmake/KcPlugin.cmake)
 
 add_subdirectory(plugins)
+
+option(KC_BUILD_TESTS "Build the headless plugin smoke tests" ON)
+if(KC_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

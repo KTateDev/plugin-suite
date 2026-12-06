@@ -42,6 +42,7 @@ function(kc_add_plugin target)
     target_link_libraries(${target}
         PRIVATE
             kc_core
+            kc_assets
             juce::juce_audio_utils
             juce::juce_dsp
         PUBLIC

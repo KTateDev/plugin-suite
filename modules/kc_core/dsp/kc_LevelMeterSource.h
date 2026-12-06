@@ -3,48 +3,57 @@
 namespace kc
 {
 
-/** Lock-free peak collector. The audio thread pushes buffers, the UI thread
-    consumes the highest peak seen since its last read. */
+/** Lock-free level collector. The audio thread pushes buffers; the UI thread
+    reads the peak and the mean-square energy accumulated since its last read. */
 class LevelMeterSource
 {
 public:
-    static constexpr int maxChannels = 2;
-
     void reset() noexcept
     {
-        for (auto& p : peaks)
-            p.store (0.0f, std::memory_order_relaxed);
+        peak.store (0.0f, std::memory_order_relaxed);
+        sumSquares.store (0.0f, std::memory_order_relaxed);
+        numSamples.store (0, std::memory_order_relaxed);
     }
 
-    /** Audio thread. */
+    /** Audio thread. Channels are combined (loudest wins). */
     void push (const juce::AudioBuffer<float>& buffer) noexcept
     {
-        const auto numChannels = juce::jmin (buffer.getNumChannels(), maxChannels);
-        numActiveChannels.store (numChannels, std::memory_order_relaxed);
+        const auto numChannels = buffer.getNumChannels();
+        const auto n = buffer.getNumSamples();
+        if (numChannels == 0 || n == 0)
+            return;
 
+        float blockPeak = 0.0f, blockSq = 0.0f;
         for (int ch = 0; ch < numChannels; ++ch)
         {
-            const auto mag = buffer.getMagnitude (ch, 0, buffer.getNumSamples());
-            auto& slot = peaks[(size_t) ch];
-            auto prev = slot.load (std::memory_order_relaxed);
-
-            while (mag > prev && ! slot.compare_exchange_weak (prev, mag, std::memory_order_relaxed))
-            {
-            }
+            blockPeak = juce::jmax (blockPeak, buffer.getMagnitude (ch, 0, n));
+            const auto rms = buffer.getRMSLevel (ch, 0, n);
+            blockSq = juce::jmax (blockSq, rms * rms);
         }
+
+        auto prev = peak.load (std::memory_order_relaxed);
+        while (blockPeak > prev && ! peak.compare_exchange_weak (prev, blockPeak, std::memory_order_relaxed)) {}
+
+        // Approximate accumulation; exactness doesn't matter for a meter.
+        sumSquares.store (sumSquares.load (std::memory_order_relaxed) + blockSq * (float) n, std::memory_order_relaxed);
+        numSamples.fetch_add (n, std::memory_order_relaxed);
     }
 
-    /** UI thread: returns the peak since the last call and clears it. */
-    float consumePeak (int channel) noexcept
+    /** UI thread: peak since last call (linear), then cleared. */
+    float consumePeak() noexcept { return peak.exchange (0.0f, std::memory_order_relaxed); }
+
+    /** UI thread: RMS since last call (linear), or -1 if no audio arrived. */
+    float consumeRms() noexcept
     {
-        return peaks[(size_t) juce::jlimit (0, maxChannels - 1, channel)].exchange (0.0f, std::memory_order_relaxed);
+        const auto count = numSamples.exchange (0, std::memory_order_relaxed);
+        const auto sq = sumSquares.exchange (0.0f, std::memory_order_relaxed);
+        return count > 0 ? std::sqrt (sq / (float) count) : -1.0f;
     }
-
-    int getNumChannels() const noexcept { return numActiveChannels.load (std::memory_order_relaxed); }
 
 private:
-    std::array<std::atomic<float>, maxChannels> peaks {};
-    std::atomic<int> numActiveChannels { maxChannels };
+    std::atomic<float> peak { 0.0f };
+    std::atomic<float> sumSquares { 0.0f };
+    std::atomic<int> numSamples { 0 };
 };
 
 } // namespace kc

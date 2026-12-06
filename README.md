@@ -1,23 +1,35 @@
 # Koolcrane Plugin Suite
 
-A suite of mixing and production plugins (VST3) for hip-hop, jazz, funk and alt rock, built with [JUCE](https://juce.com).
-
-## Layout
-
-```
-CMakeLists.txt          Suite-wide settings (brand name, formats, JUCE version)
-cmake/KcPlugin.cmake    kc_add_plugin() helper, one call per plugin
-modules/kc_core/        Shared code: processor base, meters, look & feel, knobs
-plugins/<Name>/         One folder per plugin
-```
+Mixing and production plugins (VST3) for hip-hop, jazz, funk and alt rock, built with [JUCE](https://juce.com).
+Vintage luxury Bauhaus look: cream faceplate, glowing glass displays, brass trim, bakelite knobs, VU meters.
 
 ## Plugins
 
-| Plugin  | Status  |
-|---------|---------|
-| KC Gain | v0.1: gain, balance, polarity flip L/R, mono, in/out meters |
+| Plugin | What it does |
+|--------|--------------|
+| **KC Gain** | Gain, balance, per-side polarity flip, mono check |
+| **KC EQ** | 6-band EQ: low cut, 4 bell/shelf bands, high cut. Live analyzer, drag the nodes on the display |
+| **KC Comp** | Bus compressor with Clean / Glue / Punch / Opto modes, sidechain HPF, auto gain, parallel mix |
+| **KC Juice** | Saturation with Tape / Tube / Transformer / Fuzz modes, tone tilt, 4x oversampling |
 
-## Build (Windows)
+Every plugin has factory presets, A/B compare, undo/redo, input/output VU meters, and a resizable window
+(drag the bottom-right corner).
+
+### Tips
+
+- **Double-click** a knob to reset it.
+- **EQ:** drag a node to move it; scroll the mouse wheel to change Q (or slope on the cuts); double-click a node to switch the band on/off.
+- **A/B:** dial in a sound, click B, try something else, flip back. `A > B` copies the current setting to the other slot.
+
+## Getting the plugins
+
+### Option 1: download (no compiling)
+
+Every push to `main` builds the plugins on GitHub. Go to the repo's **Actions** tab, open the latest
+**Build plugins** run, and download **Koolcrane-Plugins-Windows** at the bottom. Tagged versions (`v0.2.0` etc.)
+also appear under **Releases**.
+
+### Option 2: build it yourself (Windows)
 
 Needs Visual Studio 2022 or newer with "Desktop development with C++", CMake 3.25+, and Git.
 
@@ -26,17 +38,32 @@ cmake --preset default          # first run downloads JUCE, takes a few minutes
 cmake --build --preset release
 ```
 
-Output:
+Output goes to `build\plugins\<Name>\<Target>_artefacts\Release\` with `VST3\` and `Standalone\` folders inside.
 
-- VST3: `build/plugins/Gain/KcGain_artefacts/Release/VST3/KC Gain.vst3`
-- Standalone app: `build/plugins/Gain/KcGain_artefacts/Release/Standalone/KC Gain.exe`
+### Installing
 
-To load it in Reaper or FL Studio, copy the `.vst3` folder into `C:\Program Files\Common Files\VST3\` and rescan plugins.
-(Or configure with `-DKC_COPY_PLUGINS=ON` from an admin terminal to copy automatically after each build.)
+Copy the `.vst3` folders into `C:\Program Files\Common Files\VST3\`, then rescan in your DAW
+(Reaper: Options > Preferences > Plug-ins > VST > Re-scan. FL Studio: Plugin Manager > Find plugins).
+
+## Layout
+
+```
+CMakeLists.txt          Suite-wide settings (brand name, formats, JUCE version)
+cmake/KcPlugin.cmake    kc_add_plugin() helper, one call per plugin
+assets/fonts/           Jost + Space Mono (SIL Open Font License)
+modules/kc_core/        Shared code
+  dsp/                  Biquad, one-pole, spectrum analyzer, level metering
+  processor/            Processor base (state, presets, A/B, undo), parameter helpers
+  ui/                   Theme, editor base (chassis, nameplate, header), knob, switch,
+                        VU meter, scope, tabs, preset bar, crane logo
+plugins/<Name>/         One folder per plugin
+.github/workflows/      Windows CI build + pluginval validation
+```
 
 ## Adding a plugin
 
 1. Create `plugins/<Name>/` with a `CMakeLists.txt` calling `kc_add_plugin(...)` with a unique 4-char `PLUGIN_CODE`.
-2. Derive the processor from `kc::PluginProcessorBase` and pass it a parameter layout.
-3. Build the editor from `kc::LookAndFeel`, `kc::Header`, `kc::Knob` and `kc::LevelMeter`.
-4. Add `add_subdirectory(<Name>)` to `plugins/CMakeLists.txt`.
+2. Derive the processor from `kc::PluginProcessorBase`, passing a parameter layout and factory presets.
+3. Derive the editor from `kc::PluginEditorBase`, add controls with `addToFace()`, and position them in `layoutContent()`.
+   Build it from `kc::Knob`, `kc::Switch`, `kc::ChoiceTabs`, `kc::VUMeter`, and a `kc::Scope` subclass for the display.
+4. Add a palette to `kc::Theme` and `add_subdirectory(<Name>)` to `plugins/CMakeLists.txt`.

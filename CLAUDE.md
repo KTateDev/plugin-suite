@@ -1,9 +1,27 @@
 # Notes for Claude
 
-- Owner builds on **Windows** (Visual Studio + CMake) and tests in **Reaper** and **FL Studio**. Only VST3 (+ Standalone) is built.
-- Claude can't compile here; the owner builds and reports errors. Write code carefully against the JUCE version pinned in the root `CMakeLists.txt`.
-- Brand name is a placeholder ("Koolcrane"); keep it in `KC_COMPANY_NAME` only, never hard-code it.
+- Owner builds on **Windows** and tests in **Reaper** and **FL Studio**. Only VST3 (+ Standalone) is shipped.
+- CI (`.github/workflows/build.yml`) builds every push on Windows and runs pluginval. Check it after pushing.
+- You can compile-check locally on Linux against the pinned JUCE and render the standalone apps under Xvfb
+  (`import -window root`) to look at the UI before pushing. Do that for any UI change.
+- Brand name is a placeholder ("Koolcrane"); the company name lives in `KC_COMPANY_NAME`. Plugin display names are
+  placeholders too (owner will rename later).
 - Shared code goes in `modules/kc_core` (namespace `kc`). Plugins stay thin.
-- Every plugin derives from `kc::PluginProcessorBase`, uses APVTS, and smooths every parameter that touches audio.
-- No allocations, locks or logging on the audio thread.
-- Planned order: Gain → EQ → Compressor → Saturation → Delay → Reverb → specialty (transient shaper, lo-fi, ducker, amp sim, swell).
+- Every plugin derives from `kc::PluginProcessorBase` / `kc::PluginEditorBase`, uses APVTS, and smooths every
+  parameter that touches audio. No allocations, locks or logging on the audio thread.
+
+## Design language (agreed with the owner)
+
+Vintage luxury + Bauhaus, modern UX. Three materials:
+- **Cream paper** faceplate with very subtle grain, raised in a dark brushed **chassis** with bevel and slotted brass screws.
+- **Ink glass** wells for anything live (scope, readouts, preset name). The plugin's colour appears as *light* inside them (soft glow).
+- **Brass** for hairlines, engraving, tags, screws.
+
+Each plugin has its own muted accent (see `kc::Theme`) and the crane logo is recoloured with it. The nameplate is a
+Bauhaus lozenge with brass-inlay letters under frosted glass. Owner dislikes: diagonal stripes, halftone dots,
+heavy grain, plain offset rectangles, using shapes (circle/square/triangle) as per-plugin identity marks.
+
+## Roadmap
+
+Done: Gain, EQ, Comp, Juice (saturation). Next: Delay, Reverb, then specialty (transient shaper, lo-fi, ducker,
+amp sim, pre-drop swell). Ideas: user preset save/load, value entry on readouts, oversampling choice.

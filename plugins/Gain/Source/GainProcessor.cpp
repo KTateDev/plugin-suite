@@ -1,8 +1,23 @@
 #include "GainProcessor.h"
 #include "GainEditor.h"
 
+static std::vector<kc::FactoryPreset> gainPresets()
+{
+    using namespace GainParamID;
+    return {
+        { "Init",            {} },
+        { "Boost +6",        { { gain, 6.0f } } },
+        { "Pad -6",          { { gain, -6.0f } } },
+        { "Pad -12",         { { gain, -12.0f } } },
+        { "Mono Check",      { { mono, 1.0f } } },
+        { "Flip Polarity",   { { invertL, 1.0f }, { invertR, 1.0f } } },
+        { "Lean Left",       { { pan, -25.0f } } },
+        { "Lean Right",      { { pan, 25.0f } } },
+    };
+}
+
 GainProcessor::GainProcessor()
-    : kc::PluginProcessorBase (createParameterLayout())
+    : kc::PluginProcessorBase (createParameterLayout(), gainPresets())
 {
     gainParam    = apvts.getRawParameterValue (GainParamID::gain);
     panParam     = apvts.getRawParameterValue (GainParamID::pan);
