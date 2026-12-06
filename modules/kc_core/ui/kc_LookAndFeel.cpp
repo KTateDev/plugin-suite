@@ -148,4 +148,17 @@ juce::Font LookAndFeel::getPopupMenuFont()
     return Fonts::heading (15.0f);
 }
 
+void LookAndFeel::drawPopupMenuSectionHeader (juce::Graphics& g, const juce::Rectangle<int>& area, const juce::String& text)
+{
+    g.setColour (Theme::brass);
+    Fonts::drawTracked (g, text, Fonts::mono (11.0f), area.toFloat().reduced (12.0f, 0.0f),
+                        juce::Justification::bottomLeft, 0.2f);
+}
+
+void LookAndFeel::fillTextEditorBackground (juce::Graphics& g, int width, int height, juce::TextEditor& editor)
+{
+    g.setColour (editor.findColour (juce::TextEditor::backgroundColourId));
+    g.fillRect (0, 0, width, height);
+}
+
 } // namespace kc

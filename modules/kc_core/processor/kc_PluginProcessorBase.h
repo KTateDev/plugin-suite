@@ -65,6 +65,17 @@ public:
     int getCurrentPresetIndex() const;
     juce::String getCurrentPresetName() const;
 
+    // User presets (message thread): saved as XML in Documents/<Company>/Presets/<Plugin>/
+    static constexpr const char* userPresetExtension = ".kcpreset";
+    juce::File getUserPresetFolder() const;
+    juce::Array<juce::File> getUserPresets() const;
+    bool saveUserPreset (const juce::String& name);
+    bool loadUserPreset (const juce::File&);
+
+    // Window size, stored with the session
+    float getUiScale() const;
+    void setUiScale (float);
+
     // A/B comparison (message thread) ------------------------------------------
     int getActiveSlot() const noexcept { return activeSlot; }
     void switchToSlot (int slot);

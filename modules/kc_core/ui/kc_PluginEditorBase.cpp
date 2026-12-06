@@ -39,7 +39,11 @@ PluginEditorBase::~PluginEditorBase()
 
 void PluginEditorBase::finishSetup()
 {
-    setupDone = true;
+    // Read the saved size first: setting limits/size below triggers resized().
+    const auto scale = processorBase.getUiScale();
+
+    face.setBounds (0, 0, designWidth, designHeight);
+    layoutContent (getContentArea());
 
     setResizable (true, true);
     setResizeLimits (juce::roundToInt (designWidth * 0.6), juce::roundToInt (designHeight * 0.6),
@@ -47,9 +51,9 @@ void PluginEditorBase::finishSetup()
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio ((double) designWidth / (double) designHeight);
 
-    setSize (designWidth, designHeight);
-    face.setBounds (0, 0, designWidth, designHeight);
-    layoutContent (getContentArea());
+    setSize (juce::roundToInt (designWidth * scale), juce::roundToInt (designHeight * scale));
+
+    setupDone = true;
     resized();
 }
 
@@ -77,6 +81,7 @@ void PluginEditorBase::resized()
 
     const auto scale = (float) getWidth() / (float) designWidth;
     face.setTransform (juce::AffineTransform::scale (scale));
+    processorBase.setUiScale (scale);
 }
 
 //==============================================================================

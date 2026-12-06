@@ -2,6 +2,8 @@ namespace kc
 {
 
 static const juce::Identifier presetProperty { "kcPreset" };
+static const juce::Identifier presetNameProperty { "kcPresetName" };
+static const juce::Identifier uiScaleProperty { "kcUiScale" };
 
 PluginProcessorBase::PluginProcessorBase (ParameterLayout layout, std::vector<FactoryPreset> factoryPresets)
     : juce::AudioProcessor (BusesProperties()
@@ -84,6 +86,7 @@ void PluginProcessorBase::loadFactoryPreset (int index)
 
     applyValues (presets[(size_t) index].values);
     apvts.state.setProperty (presetProperty, index, nullptr);
+    apvts.state.setProperty (presetNameProperty, presets[(size_t) index].name, nullptr);
 }
 
 int PluginProcessorBase::getCurrentPresetIndex() const
@@ -93,8 +96,83 @@ int PluginProcessorBase::getCurrentPresetIndex() const
 
 juce::String PluginProcessorBase::getCurrentPresetName() const
 {
+    const auto name = apvts.state.getProperty (presetNameProperty).toString();
+    if (name.isNotEmpty())
+        return name;
     const auto index = getCurrentPresetIndex();
     return index >= 0 ? getFactoryPresetName (index) : juce::String ("Init");
+}
+
+//==============================================================================
+juce::File PluginProcessorBase::getUserPresetFolder() const
+{
+    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
+               .getChildFile (JucePlugin_Manufacturer)
+               .getChildFile ("Presets")
+               .getChildFile (juce::String (JucePlugin_Name).trim());
+}
+
+juce::Array<juce::File> PluginProcessorBase::getUserPresets() const
+{
+    auto files = getUserPresetFolder().findChildFiles (juce::File::findFiles, false, "*" + juce::String (userPresetExtension));
+    files.sort();
+    return files;
+}
+
+bool PluginProcessorBase::saveUserPreset (const juce::String& rawName)
+{
+    const auto name = juce::File::createLegalFileName (rawName.trim());
+    if (name.isEmpty())
+        return false;
+
+    auto folder = getUserPresetFolder();
+    if (! folder.createDirectory())
+        return false;
+
+    auto state = apvts.copyState();
+    state.setProperty (presetProperty, -1, nullptr);
+    state.setProperty (presetNameProperty, name, nullptr);
+    state.removeProperty (uiScaleProperty, nullptr);
+
+    const auto xml = state.createXml();
+    if (xml == nullptr || ! xml->writeTo (folder.getChildFile (name + userPresetExtension)))
+        return false;
+
+    apvts.state.setProperty (presetProperty, -1, nullptr);
+    apvts.state.setProperty (presetNameProperty, name, nullptr);
+    return true;
+}
+
+bool PluginProcessorBase::loadUserPreset (const juce::File& file)
+{
+    const auto xml = juce::XmlDocument::parse (file);
+    if (xml == nullptr || ! xml->hasTagName (apvts.state.getType()))
+        return false;
+
+    auto loaded = juce::ValueTree::fromXml (*xml);
+    std::vector<std::pair<juce::String, float>> values;
+
+    // Apply as parameter changes (undoable, host-notified) rather than swapping the tree
+    for (const auto& child : loaded)
+        if (child.hasProperty ("id") && child.hasProperty ("value"))
+            if (auto* param = apvts.getParameter (child["id"].toString()))
+                if (param->getParameterID() != CommonParamID::bypass)
+                    values.emplace_back (param->getParameterID(), (float) child["value"]);
+
+    applyValues (values);
+    apvts.state.setProperty (presetProperty, -1, nullptr);
+    apvts.state.setProperty (presetNameProperty, file.getFileNameWithoutExtension(), nullptr);
+    return true;
+}
+
+float PluginProcessorBase::getUiScale() const
+{
+    return juce::jlimit (0.6f, 1.8f, (float) apvts.state.getProperty (uiScaleProperty, 1.0f));
+}
+
+void PluginProcessorBase::setUiScale (float scale)
+{
+    apvts.state.setProperty (uiScaleProperty, scale, nullptr);
 }
 
 int PluginProcessorBase::getNumPrograms()                     { return juce::jmax (1, getNumFactoryPresets()); }

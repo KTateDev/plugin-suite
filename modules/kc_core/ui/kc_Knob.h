@@ -18,6 +18,8 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void enablementChanged() override { repaint(); }
+    void mouseUp (const juce::MouseEvent&) override;
+    void mouseMove (const juce::MouseEvent&) override;
 
     juce::Slider& getSlider() noexcept { return slider; }
 
@@ -32,6 +34,10 @@ private:
     Size size;
 
     juce::Rectangle<float> labelArea, wellArea;
+    juce::TextEditor entry;   // click the readout to type a value
+
+    void showEntry();
+    void commitEntry();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Knob)
 };

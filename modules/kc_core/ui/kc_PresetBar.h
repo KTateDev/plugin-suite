@@ -26,6 +26,10 @@ private:
     void step (int delta);
     void showMenu();
     void drawPlate (juce::Graphics&, juce::Rectangle<float>, const juce::String&, bool active, bool enabled, Hit);
+    void showSaveField();
+    void hideSaveField();
+
+    juce::TextEditor nameField;
 
     PluginProcessorBase& processor;
     juce::Rectangle<float> wellArea, prevArea, nextArea, slotAArea, slotBArea, copyArea, undoArea, redoArea;

@@ -3,7 +3,39 @@ namespace kc
 
 PresetBar::PresetBar (PluginProcessorBase& p) : processor (p)
 {
+    nameField.setJustification (juce::Justification::centred);
+    nameField.setFont (Fonts::mono (15.0f));
+    nameField.setColour (juce::TextEditor::backgroundColourId, Theme::glass);
+    nameField.setColour (juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
+    nameField.setColour (juce::TextEditor::focusedOutlineColourId, juce::Colours::transparentBlack);
+    nameField.setColour (juce::TextEditor::textColourId, Theme::lite);
+    nameField.setTextToShowWhenEmpty ("Name your preset", Theme::glassText);
+    nameField.onReturnKey = [this]
+    {
+        if (processor.saveUserPreset (nameField.getText()))
+            timerCallback();
+        hideSaveField();
+    };
+    nameField.onEscapeKey = [this] { hideSaveField(); };
+    nameField.onFocusLost = [this] { hideSaveField(); };
+    addChildComponent (nameField);
+
     startTimerHz (6);
+}
+
+void PresetBar::showSaveField()
+{
+    nameField.setBounds (wellArea.reduced (28.0f, 4.0f).toNearestInt());
+    nameField.setText (processor.getCurrentPresetName(), false);
+    nameField.setVisible (true);
+    nameField.grabKeyboardFocus();
+    nameField.selectAll();
+}
+
+void PresetBar::hideSaveField()
+{
+    nameField.setVisible (false);
+    repaint();
 }
 
 PresetBar::~PresetBar()
@@ -83,19 +115,51 @@ void PresetBar::step (int delta)
 
 void PresetBar::showMenu()
 {
+    constexpr int userBase = 1000, saveId = 9001, folderId = 9002;
+
     juce::PopupMenu menu;
     const auto current = processor.getCurrentPresetIndex();
+    const auto currentName = processor.getCurrentPresetName();
+
+    menu.addSectionHeader ("FACTORY");
     for (int i = 0; i < processor.getNumFactoryPresets(); ++i)
         menu.addItem (i + 1, processor.getFactoryPresetName (i), true, i == current);
 
+    const auto userPresets = processor.getUserPresets();
+    if (! userPresets.isEmpty())
+    {
+        menu.addSectionHeader ("YOURS");
+        for (int i = 0; i < userPresets.size(); ++i)
+        {
+            const auto name = userPresets[i].getFileNameWithoutExtension();
+            menu.addItem (userBase + i, name, true, current < 0 && name == currentName);
+        }
+    }
+
+    menu.addSeparator();
+    menu.addItem (saveId, "Save Preset...");
+    menu.addItem (folderId, "Open Presets Folder");
+
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMinimumWidth (getWidth()),
-                        [safe = juce::Component::SafePointer<PresetBar> (this)] (int result)
+                        [safe = juce::Component::SafePointer<PresetBar> (this), userPresets] (int result)
                         {
-                            if (safe != nullptr && result > 0)
+                            if (safe == nullptr || result <= 0)
+                                return;
+
+                            auto& proc = safe->processor;
+                            if (result == saveId)
+                                safe->showSaveField();
+                            else if (result == folderId)
                             {
-                                safe->processor.loadFactoryPreset (result - 1);
-                                safe->timerCallback();
+                                proc.getUserPresetFolder().createDirectory();
+                                proc.getUserPresetFolder().startAsProcess();
                             }
+                            else if (result >= userBase)
+                                proc.loadUserPreset (userPresets[result - userBase]);
+                            else
+                                proc.loadFactoryPreset (result - 1);
+
+                            safe->timerCallback();
                         });
 }
 

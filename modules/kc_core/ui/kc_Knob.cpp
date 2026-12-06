@@ -12,7 +12,54 @@ Knob::Knob (juce::AudioProcessorValueTreeState& s, const juce::String& parameter
     slider.onValueChange = [this] { repaint (wellArea.toNearestInt().expanded (2)); };
     addAndMakeVisible (slider);
 
+    entry.setJustification (juce::Justification::centred);
+    entry.setFont (Fonts::mono (size == Size::small ? 14.0f : 16.0f));
+    entry.setColour (juce::TextEditor::backgroundColourId, Theme::glass);
+    entry.setColour (juce::TextEditor::textColourId, Theme::lite);
+    entry.setColour (juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
+    entry.setColour (juce::TextEditor::focusedOutlineColourId, juce::Colours::transparentBlack);
+    entry.onReturnKey = [this] { commitEntry(); };
+    entry.onEscapeKey = [this] { entry.setVisible (false); };
+    entry.onFocusLost = [this] { commitEntry(); };
+    addChildComponent (entry);
+
     bind (parameterID, captionText, bipolar);
+}
+
+void Knob::mouseMove (const juce::MouseEvent& e)
+{
+    setMouseCursor (wellArea.contains (e.position) && isEnabled() ? juce::MouseCursor::IBeamCursor
+                                                                  : juce::MouseCursor::NormalCursor);
+}
+
+void Knob::mouseUp (const juce::MouseEvent& e)
+{
+    if (isEnabled() && wellArea.contains (e.position) && ! e.mouseWasDraggedSinceMouseDown())
+        showEntry();
+}
+
+void Knob::showEntry()
+{
+    entry.setBounds (wellArea.reduced (3.0f).toNearestInt());
+    entry.setText (slider.getTextFromValue (slider.getValue()), false);
+    entry.setVisible (true);
+    entry.grabKeyboardFocus();
+    entry.selectAll();
+}
+
+void Knob::commitEntry()
+{
+    if (! entry.isVisible())
+        return;
+
+    entry.setVisible (false);
+    const auto text = entry.getText().trim();
+    if (text.isNotEmpty())
+    {
+        // Slider's text parser comes from the parameter, so units like "kHz" or "ms" work
+        slider.setValue (slider.getValueFromText (text), juce::sendNotificationSync);
+    }
+    repaint();
 }
 
 void Knob::bind (const juce::String& parameterID, const juce::String& captionText, bool bipolar)
