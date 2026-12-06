@@ -28,4 +28,4 @@ heavy grain, plain offset rectangles, using shapes (circle/square/triangle) as p
 ## Roadmap
 
 Done: Gain, EQ, Comp, Juice (saturation). Next: Delay, Reverb, then specialty (transient shaper, lo-fi, ducker,
-amp sim, pre-drop swell). Ideas: user preset save/load, value entry on readouts, oversampling choice.
+amp sim, pre-drop swell). Done extras: user presets, typed value entry, remembered window size. Ideas: oversampling choice, MIDI learn, resizable presets browser, traced crane SVG from the owner's art.
