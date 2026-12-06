@@ -11,7 +11,7 @@
 #include <kc_core/kc_core.h>
 #include <iostream>
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
+// createPluginFilter() is declared by juce_audio_processors.h and defined by the plugin.
 
 namespace
 {
@@ -189,6 +189,7 @@ int main()
                 for (int i = 0; i < 512; ++i)
                 {
                     const auto idx = (size_t) (blk * 512 + i - latency);
+                    if (idx >= history.size()) continue;
                     maxError = juce::jmax (maxError, std::abs (buffer.getSample (0, i) - history[idx]));
                 }
         }

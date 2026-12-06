@@ -62,8 +62,26 @@ plugins/<Name>/         One folder per plugin
 
 ## Adding a plugin
 
+Fastest way:
+
+```powershell
+python tools/new_plugin.py Delay Kdl1 "Tape Delay"
+```
+
+That scaffolds `plugins/Delay/` (processor, editor with a scope, meters, mix/output, bypass), registers it with
+CMake and the smoke tests, and adds a colour stub to `kc::Theme`. Then write the DSP and pick a colour.
+
+By hand:
+
 1. Create `plugins/<Name>/` with a `CMakeLists.txt` calling `kc_add_plugin(...)` with a unique 4-char `PLUGIN_CODE`.
 2. Derive the processor from `kc::PluginProcessorBase`, passing a parameter layout and factory presets.
 3. Derive the editor from `kc::PluginEditorBase`, add controls with `addToFace()`, and position them in `layoutContent()`.
    Build it from `kc::Knob`, `kc::Switch`, `kc::ChoiceTabs`, `kc::VUMeter`, and a `kc::Scope` subclass for the display.
 4. Add a palette to `kc::Theme` and `add_subdirectory(<Name>)` to `plugins/CMakeLists.txt`.
+
+## Licensing note
+
+JUCE is dual-licensed: AGPLv3 (your code must be open source under the AGPL too) or the commercial
+[JUCE 9 licence](https://juce.com/legal/juce-9-licence/). Personal use and an open repo are fine under the AGPL.
+If you ever sell or distribute these plugins closed-source, read the JUCE 9 licence first: you may need a
+commercial JUCE licence. The bundled fonts (Jost, Space Mono) are SIL OFL and fine to ship in plugins.

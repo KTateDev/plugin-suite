@@ -21,6 +21,10 @@ Each plugin has its own muted accent (see `kc::Theme`) and the crane logo is rec
 Bauhaus lozenge with brass-inlay letters under frosted glass. Owner dislikes: diagonal stripes, halftone dots,
 heavy grain, plain offset rectangles, using shapes (circle/square/triangle) as per-plugin identity marks.
 
+## Tools
+
+- `tools/new_plugin.py <Name> <Code> "<Subtitle>"` scaffolds a plugin (verified to build and pass smoke tests).
+
 ## Roadmap
 
 Done: Gain, EQ, Comp, Juice (saturation). Next: Delay, Reverb, then specialty (transient shaper, lo-fi, ducker,
